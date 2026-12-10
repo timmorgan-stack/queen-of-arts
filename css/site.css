@@ -452,3 +452,47 @@ fieldset.field{border:0;margin:0;padding:0}
 .field select,.aw-select{appearance:none;-webkit-appearance:none;padding-right:2.6em;background-image:linear-gradient(45deg,transparent 50%,var(--aubergine) 50%),linear-gradient(135deg,var(--aubergine) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;line-height:1.65}
 .logo-word{white-space:nowrap}
 @media (max-width:1180px){.logo-word small{display:none}.logo-word{font-size:1.05rem}}
+
+/* the product's widgets (the exhibitions diary) read the site's palette from these */
+:root{--cnx-ink:var(--ink);--cnx-body:var(--ink);--cnx-primary:var(--aubergine);--cnx-accent:var(--teal-deep);--cnx-bg:var(--cream);--cnx-surface:var(--paper);--cnx-tint:var(--champagne);--cnx-line:var(--line);--cnx-neutral:var(--muted);--cnx-radius:4px;--cnx-heading-font:var(--display);--cnx-body-font:var(--body);--cnx-sticky-h:92px}
+.cnxw-diary .cnxw-ev-name{font:500 1.3rem/1.25 var(--display)}
+.cnxw-diary .cnxw-badge{background:var(--gold-light);color:var(--aubergine-deep)}
+.cnxw-diary .cnxw-diary-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+
+/* one exhibition, with its tickets */
+.ex{padding:clamp(20px,2.4vw,32px) 0 clamp(56px,7vw,96px)}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:clamp(28px,4.5vw,72px);align-items:start}
+@media (max-width:980px){.ex-grid{grid-template-columns:1fr}}
+.ex-main h1{font-size:clamp(2.2rem,4vw,3.4rem);margin-bottom:.5em}
+.ex-main h2{font-size:1.6rem;font-weight:500;margin-top:1.8em}
+.ex-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 clamp(22px,3vw,36px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ex-facts div{padding:16px 18px 16px 0}
+.ex-facts div+div{border-left:1px solid var(--line);padding-left:18px}
+.ex-facts dt{font:500 .72rem/1.2 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.5em}
+.ex-facts dd{margin:0;font:500 1.08rem/1.3 var(--display)}
+@media (max-width:620px){.ex-facts{grid-template-columns:1fr}.ex-facts div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}}
+.ex-pic{margin:0;background:linear-gradient(180deg,#f6eee0,#efe4d1);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius);padding:clamp(22px,4vw,56px);display:flex;justify-content:center}
+.ex-pic img{max-height:440px;width:auto;background:#fff;padding:12px;box-shadow:0 28px 50px -22px rgba(50,16,47,.55)}
+.ex-list{list-style:none;margin:0;padding:0}
+.ex-list li{padding:1em 0;border-top:1px solid var(--line);color:var(--muted)}
+.ex-list b{display:block;font:500 1.04rem/1.4 var(--display);color:var(--ink)}
+.ex-side{position:sticky;top:100px}
+@media (max-width:980px){.ex-side{position:static}}
+.tk{background:var(--paper);border-radius:var(--radius);box-shadow:0 0 0 1px var(--line),0 24px 44px -34px rgba(50,16,47,.5);padding:clamp(22px,2.6vw,32px)}
+.tk h2{font-size:1.5rem;font-weight:500;margin-bottom:.8em}
+.tk-types{border:0;margin:0 0 22px;padding:0;display:grid;gap:8px}
+.tk-types legend{margin-bottom:10px;padding:0}
+.tk-type{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px #cfc1a8;cursor:pointer}
+.tk-type:has(input:checked){box-shadow:inset 0 0 0 2px var(--aubergine)}
+.tk-type input{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #b9a98f}
+.tk-type input:checked{box-shadow:inset 0 0 0 5.5px var(--aubergine)}
+.tk-type input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tk-type-in{display:flex;flex-direction:column;gap:.15em}
+.tk-type-name{font:500 1.04rem/1.3 var(--display)}
+.tk-type-what{font-size:.9rem;color:var(--muted)}
+.tk-type-price{font:500 1.04rem/1 var(--display)}
+.tk .form{gap:14px 14px}
+[data-checkout-form]{counter-reset:co}
+[data-checkout-form] .co-block:not([hidden]){counter-increment:co}
+[data-checkout-form] .co-block h2 span{font-size:0}
+[data-checkout-form] .co-block h2 span::before{content:"0" counter(co);font-size:.74rem}

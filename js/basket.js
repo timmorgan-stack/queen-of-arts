@@ -21,7 +21,8 @@
   var delivery = function (l) {
     var lines = [];
     if (l.some(function (i) { return i.kind === "original"; })) lines.push(["Insured art delivery (originals)", DELIVERY.original]);
-    if (l.some(function (i) { return i.kind !== "original"; })) lines.push(["Tracked delivery (prints and gifts)", DELIVERY.print]);
+    if (l.some(function (i) { return i.kind === "print"; })) lines.push(["Tracked delivery (prints and gifts)", DELIVERY.print]);
+    if (!lines.length && l.length) lines.push(["Tickets, sent by email", 0]);
     return lines;
   };
   var total = function (l) { return subtotal(l) + delivery(l).reduce(function (n, d) { return n + d[1]; }, 0); };
@@ -30,7 +31,8 @@
     items: read,
     add: function (item) {
       var l = read(), had = l.filter(function (i) { return i.key === item.key; })[0];
-      if (had) { if (had.kind !== "original") had.qty += 1; } else { item.qty = 1; l.push(item); }
+      var q = item.qty || 1;
+      if (had) { if (had.kind !== "original") had.qty += q; } else { item.qty = q; l.push(item); }
       write(l);
     }
   };
@@ -38,7 +40,7 @@
   /* one line of the basket, as a row */
   var line = function (i, edit) {
     var li = el("li", "bk-line"), pic = el("a", "bk-pic"), img = el("img"), body = el("div", "bk-body"), t = el("a", "bk-title", i.title);
-    pic.href = t.href = url("artwork/?id=" + i.id); img.src = url(i.image); img.alt = ""; img.loading = "lazy"; pic.appendChild(img);
+    pic.href = t.href = url(i.href || "artwork/?id=" + i.id); img.src = url(i.image); img.alt = ""; img.loading = "lazy"; pic.appendChild(img);
     body.appendChild(t); body.appendChild(el("p", "bk-artist", i.artist)); body.appendChild(el("p", "bk-detail", i.detail));
     li.appendChild(pic); li.appendChild(body);
     if (edit) {
@@ -64,7 +66,7 @@
     box.textContent = "";
     var row = function (k, v, cls) { var r = el("div", "bk-sum" + (cls ? " " + cls : "")); r.appendChild(el("span", "", k)); r.appendChild(el("span", "", v)); box.appendChild(r); };
     row("Subtotal", money(subtotal(l)));
-    if (withDelivery) { delivery(l).forEach(function (d) { row(d[0], money(d[1])); }); row("Total", money(total(l)), "is-total"); }
+    if (withDelivery) { delivery(l).forEach(function (d) { row(d[0], d[1] ? money(d[1]) : "Free"); }); row("Total", money(total(l)), "is-total"); }
     else { row("Delivery", "Worked out at checkout"); row("Total so far", money(subtotal(l)), "is-total"); }
   };
 
@@ -86,6 +88,11 @@
       all("[data-checkout-empty]").forEach(function (x) { x.hidden = !!l.length; });
       var cs = $("[data-checkout-sums]"); if (cs) sums(cs, l, true);
       var pay = $("[data-pay-total]"); if (pay) pay.textContent = money(total(l));
+      var posted = l.some(function (i) { return i.kind !== "ticket"; });      /* tickets alone need no address */
+      all("[data-needs-delivery]").forEach(function (box) {
+        box.hidden = !posted;
+        all("[data-needs-delivery] input, [data-needs-delivery] select, [data-needs-delivery] textarea").forEach(function (f) { f.disabled = !posted; });
+      });
     }
   }
 
@@ -115,9 +122,10 @@
       put("[data-order-email]", o.email || "your email address"); put("[data-order-to]", [o.town, o.postcode].filter(Boolean).join(", "));
       var ol = $("[data-order-lines]"); o.lines.forEach(function (i) { ol.appendChild(line(i, false)); });
       var os = $("[data-order-sums]"), row = function (k, v, cls) { var r = el("div", "bk-sum" + (cls ? " " + cls : "")); r.appendChild(el("span", "", k)); r.appendChild(el("span", "", v)); os.appendChild(r); };
-      row("Subtotal", money(o.subtotal)); o.delivery.forEach(function (d) { row(d[0], money(d[1])); }); row("Total", money(o.total), "is-total");
-      var hasO = o.lines.some(function (i) { return i.kind === "original"; }), hasP = o.lines.some(function (i) { return i.kind !== "original"; });
-      all("[data-next-original]").forEach(function (x) { x.hidden = !hasO; }); all("[data-next-print]").forEach(function (x) { x.hidden = !hasP; });
+      row("Subtotal", money(o.subtotal)); o.delivery.forEach(function (d) { row(d[0], d[1] ? money(d[1]) : "Free"); }); row("Total", money(o.total), "is-total");
+      var hasO = o.lines.some(function (i) { return i.kind === "original"; }), hasP = o.lines.some(function (i) { return i.kind === "print"; }), hasT = o.lines.some(function (i) { return i.kind === "ticket"; });
+      all("[data-next-original]").forEach(function (x) { x.hidden = !hasO; }); all("[data-next-print]").forEach(function (x) { x.hidden = !hasP; }); all("[data-next-ticket]").forEach(function (x) { x.hidden = !hasT; });
+      all("[data-order-to-line]").forEach(function (x) { x.hidden = !(hasO || hasP); });
     }
   }
 

@@ -1,0 +1,439 @@
+/* codanomiq WIDGET PRIMITIVES.
+   ------------------------------------------------------------------
+   A widget is a block a TOOL renders on a published page: a booking
+   calendar, a job list, a basket. Its words come from records rather
+   than from the page, and everything else about it - where it sits,
+   how it is inserted and removed, how it looks - is the same as any
+   section.
+
+   THE CONTRACT. A widget owns no colour, no typeface and no corner.
+   Every rule below reads the site's --cnx-* tokens, so one booking
+   calendar is warm on a guesthouse and severe on a trades site. The
+   only colours declared here are the three SEMANTIC ones (bad, good,
+   warn), and each is mixed with the site's own tokens - into its
+   background for a fill, toward its ink for words and lines - so it
+   reads on any palette, light or dark.
+
+   RESPONSIVE BY CONTAINER, NOT BY DEVICE. Every widget root carries
+   container-type:inline-size, so a widget in the narrow column of a
+   two-column page behaves like the phone view. Two widths matter:
+   520px (stack everything) and 900px (the full layout).
+
+   Classes are cnxw-* so nothing here can collide with a site's own
+   markup or with the cnx-* section library beside it. */
+
+/* ------------------------------------------- the slot a widget sits in */
+/* THE SLOT IS NOT A BOX (2026-11-23). The page editor stores a widget as
+   <div class="cnx-widget-slot">token</div>, and that div is published. A widget
+   whose output is the items of the grid or list around it - Collection panels
+   drawing a library's tiles among typed ones, or the facts of a <dl> - would
+   otherwise sit one level down: four facts in one cell, tiles nested a level.
+   So the slot takes no part in layout. While the words are being edited (the
+   on-site editor and the Pages editor both mark it mceNonEditable) it keeps its
+   box, which is how they draw and select it. */
+.cnx-widget-slot:not(.mceNonEditable){display:contents}
+
+/* ------------------------------------------------------ picture effects */
+/* PICTURE EFFECTS (2026-11-23): a class on a picture - or on a box, for every
+   picture in it - chosen from the page editor's Styles menu (Picture effects).
+   The file is untouched: the browser draws the effect, so it can change on hover.
+   The page editor's preview carries the same rules (tinymce-content.css). */
+img.cnx-fx-bw,.cnx-fx-bw img{filter:grayscale(1)}
+img.cnx-fx-sepia,.cnx-fx-sepia img{filter:sepia(.8)}
+img.cnx-fx-soft,.cnx-fx-soft img{filter:blur(3px)}
+img.cnx-fx-negative,.cnx-fx-negative img{filter:invert(1)}
+img.cnx-fx-bright,.cnx-fx-bright img{filter:brightness(1.2)}
+img.cnx-fx-contrast,.cnx-fx-contrast img{filter:contrast(1.3)}
+img.cnx-fx-vivid,.cnx-fx-vivid img{filter:saturate(1.6)}
+img.cnx-fx-hue,.cnx-fx-hue img{filter:hue-rotate(90deg)}
+/* on hover: the effect eases in or out as the pointer arrives */
+img[class*="cnx-fx-hover-"],[class*="cnx-fx-hover-"] img{transition:filter .45s ease}
+img.cnx-fx-hover-colour,.cnx-fx-hover-colour img{filter:grayscale(1)}
+img.cnx-fx-hover-colour:hover,.cnx-fx-hover-colour:hover img{filter:none}
+img.cnx-fx-hover-bw:hover,.cnx-fx-hover-bw:hover img{filter:grayscale(1)}
+img.cnx-fx-hover-bright:hover,.cnx-fx-hover-bright:hover img{filter:brightness(1.15)}
+img.cnx-fx-hover-dim:hover,.cnx-fx-hover-dim:hover img{filter:brightness(.7)}
+img.cnx-fx-hover-sharp,.cnx-fx-hover-sharp img{filter:blur(3px)}
+img.cnx-fx-hover-sharp:hover,.cnx-fx-hover-sharp:hover img{filter:none}
+img.cnx-fx-hover-hue:hover,.cnx-fx-hover-hue:hover img{filter:hue-rotate(90deg)}
+@media(prefers-reduced-motion:reduce){img[class*="cnx-fx-hover-"],[class*="cnx-fx-hover-"] img{transition:none}}
+
+/* ------------------------------------------------- the widget block */
+/* A WIDGET PLACED IN A PAGE'S RICH TEXT stands in a block of its own -
+   <div class="cnx-widget-slot">TOKEN</div> - which is what lets the page
+   editor show it by name and open its settings (widgetblock.js). On the
+   published page that wrapper is bookkeeping, not design: a site that lays
+   a week out as a column with a gap between its events, or a list as a
+   grid of cards, laid out the token's own markup, and a wrapper in between
+   made one child of what had been many - the Study Society's week lost the
+   gap between two events on one day. display:contents takes the wrapper
+   out of the layout, so the widget sits in its design exactly as it did
+   when it was written loose. */
+.cnx-widget-slot{display:contents}
+
+/* ---------------------------------------------------------------- root */
+.cnxw{
+  container-type:inline-size;container-name:cnxw;
+  font-family:var(--cnx-body-font);color:var(--cnx-body);
+  --cnxw-r:var(--cnx-radius,12px);            /* cards, buttons, panels  */
+  --cnxw-ri:calc(var(--cnx-radius,12px) * .6);/* inputs, a touch tighter */
+  --cnxw-gap:14px;
+  /* THE SEMANTIC THREE. -bg is the fill: the tone's hue mixed into the
+     site's ground. The bare name is the words and the lines: a brighter
+     base taken about a third of the way toward the site's ink, so on a
+     light page it lands a shade deeper than the hue and on a dark page it
+     lifts clear of the ground. A fixed dark hue read 2.1-3.5:1 on the dark
+     presets and 3.5:1 on Pressfold's Kraft; WidgetSemanticContrastTest
+     holds every kit preset and the library's defaults to 4.5:1. */
+  --cnxw-bad:color-mix(in srgb,#f42a25 65%,var(--cnx-ink));--cnxw-bad-bg:color-mix(in srgb,#c0392f 10%,var(--cnx-bg));
+  --cnxw-ok:color-mix(in srgb,#178f36 65%,var(--cnx-ink));--cnxw-ok-bg:color-mix(in srgb,#1f7a3d 10%,var(--cnx-bg));
+  --cnxw-warn:color-mix(in srgb,#bb6703 65%,var(--cnx-ink));--cnxw-warn-bg:color-mix(in srgb,#c98a1e 16%,var(--cnx-bg));
+}
+.cnxw *,.cnxw *::before,.cnxw *::after{box-sizing:border-box}
+.cnxw [hidden]{display:none!important}
+
+/* ------------------------------------------------------------ type */
+.cnxw-hd{font-family:var(--cnx-heading-font);color:var(--cnx-ink);line-height:1.15;font-weight:600;margin:0 0 .35em}
+.cnxw-hd-l{font-size:clamp(1.5rem,3vw,2rem)}
+.cnxw-hd-m{font-size:clamp(1.2rem,2.2vw,1.5rem)}
+.cnxw-hd-s{font-size:1.1rem}
+.cnxw-eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cnx-accent);font-weight:700;margin:0 0 .3em}
+.cnxw-mut{color:var(--cnx-neutral);font-size:.88rem}
+.cnxw-price{font-weight:700;color:var(--cnx-ink)}
+.cnxw-num{font-variant-numeric:tabular-nums}
+
+/* --------------------------------------------------------- buttons */
+/* A widget never draws its own button: this IS the site's button, the
+   same shape .cnx-btn has, so a kit that restyles .cnx-btn restyles
+   these too (see the alias at the foot of this file). */
+/* 44px is the floor for anything a thumb has to hit - a button, a pill, a
+   stepper. Not a phone rule: a mis-hit on a desktop trackpad is the same
+   mis-hit. min-height rather than padding, so a long label still wraps
+   inside the target rather than growing it past what the layout expects. */
+.cnxw-btn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;background:var(--cnx-primary);color:var(--cnx-bg);
+  border:2px solid var(--cnx-primary);border-radius:var(--cnxw-r);
+  padding:10px 18px;font:inherit;font-weight:600;font-size:.95rem;
+  text-decoration:none;text-align:center;cursor:pointer;white-space:nowrap;
+  transition:opacity .12s ease}
+.cnxw-btn:hover{opacity:.88;color:var(--cnx-bg)}
+.cnxw-btn-quiet{background:transparent;color:var(--cnx-primary)}
+.cnxw-btn-quiet:hover{background:var(--cnx-tint);color:var(--cnx-primary)}
+.cnxw-btn-sm{padding:7px 13px;font-size:.86rem;min-height:40px}
+.cnxw-btn-block{display:flex;width:100%}
+.cnxw-btn[disabled],.cnxw-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.cnxw-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+
+/* ---------------------------------------------------------- fields */
+.cnxw-field{margin:0 0 12px;min-width:0}
+.cnxw-label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--cnx-ink);margin:0 0 5px}
+.cnxw-input,.cnxw select.cnxw-input,.cnxw textarea.cnxw-input{
+  display:block;width:100%;min-height:44px;font:inherit;font-size:.95rem;
+  padding:10px 12px;color:var(--cnx-ink);background:var(--cnx-bg);
+  border:1.5px solid var(--cnx-line);border-radius:var(--cnxw-ri)}
+.cnxw-input::placeholder{color:var(--cnx-neutral)}
+.cnxw-input:focus-visible,.cnxw a:focus-visible,.cnxw button:focus-visible,.cnxw [tabindex]:focus-visible{
+  outline:2px solid var(--cnx-primary);outline-offset:2px;border-color:var(--cnx-primary)}
+.cnxw textarea.cnxw-input{min-height:110px;resize:vertical}
+.cnxw-input[aria-invalid="true"]{border-color:var(--cnxw-bad)}
+.cnxw-hint{font-size:.82rem;color:var(--cnx-neutral);margin:5px 0 0}
+.cnxw-err{font-size:.85rem;font-weight:600;color:var(--cnxw-bad);margin:5px 0 0}
+.cnxw-check{display:flex;gap:9px;align-items:flex-start;font-size:.92rem;margin:0 0 10px}
+.cnxw-check input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--cnx-primary);flex:none}
+
+/* counters (guests, quantity) */
+.cnxw-qty{display:inline-flex;align-items:stretch;border:1.5px solid var(--cnx-line);border-radius:99px;overflow:hidden}
+.cnxw-qty button{min-width:44px;min-height:44px;border:0;background:var(--cnx-bg);color:var(--cnx-ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
+.cnxw-qty button:hover{background:var(--cnx-tint)}
+.cnxw-qty span{min-width:44px;display:grid;place-items:center;font-weight:700;color:var(--cnx-ink);
+  border-left:1.5px solid var(--cnx-line);border-right:1.5px solid var(--cnx-line);font-variant-numeric:tabular-nums}
+
+/* ----------------------------------------------------------- pills */
+.cnxw-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+/* a paged grid's page numbers (apps/listings.js), the pills' look */
+.cnxw-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0 0}
+.cnxw-pager .cnxw-pill{min-width:44px;justify-content:center}
+.cnxw-pager .cnxw-pill:disabled{opacity:.4;cursor:default}
+.cnxw-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;min-height:44px;
+  border:1.5px solid var(--cnx-line);border-radius:99px;background:var(--cnx-bg);
+  color:var(--cnx-ink);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.cnxw-pill:hover{border-color:var(--cnx-primary)}
+.cnxw-pill[aria-pressed="true"],.cnxw-pill.is-on{background:var(--cnx-primary);border-color:var(--cnx-primary);color:var(--cnx-bg)}
+/* the x on a pill is inside a 44px target already, so it may be small */
+.cnxw-pill-x{border:0;background:rgba(0,0,0,.14);color:inherit;width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;font-size:.9rem;line-height:1;cursor:pointer;padding:0;flex:none}
+
+/* ---------------------------------------------------------- badges */
+.cnxw-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;background:var(--cnx-tint);color:var(--cnx-ink)}
+.cnxw-badge-accent{background:var(--cnx-accent);color:var(--cnx-bg)}
+.cnxw-badge-ok{background:var(--cnxw-ok-bg);color:var(--cnxw-ok)}
+.cnxw-badge-warn{background:var(--cnxw-warn-bg);color:var(--cnxw-warn)}
+.cnxw-badge-bad{background:var(--cnxw-bad-bg);color:var(--cnxw-bad)}
+
+/* ----------------------------------------------------------- cards */
+/* the same rule as .cnxw-done: a card that paints --cnx-bg letters --cnx-body */
+.cnxw-card{border:1.5px solid var(--cnx-line);border-radius:var(--cnxw-r);background:var(--cnx-bg);color:var(--cnx-body);overflow:hidden}
+.cnxw-card-body{padding:16px 18px}
+.cnxw-card-tint{background:var(--cnx-tint)}
+.cnxw-card-lead{border-color:var(--cnx-primary);border-width:2px}
+.cnxw-card a.cnxw-card-link,a.cnxw-card{text-decoration:none;color:inherit;display:block}
+a.cnxw-card:hover,.cnxw-card:has(a.cnxw-card-link:hover){border-color:var(--cnx-primary)}
+
+/* pictures: a 4:3 frame that never collapses, and never stretches */
+.cnxw-media{background:var(--cnx-tint);aspect-ratio:4/3;overflow:hidden;display:block}
+.cnxw-media img{width:100%;height:100%;object-fit:cover;display:block}
+.cnxw-media img[src=""],.cnxw-media img:not([src]){display:none}
+.cnxw-media-wide{aspect-ratio:21/9}.cnxw-media-square{aspect-ratio:1}.cnxw-media-tall{aspect-ratio:3/4}
+.cnxw-media-free{aspect-ratio:auto}
+
+/* --------------------------------------------------------- layouts */
+.cnxw-wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.cnxw-grid{display:grid;gap:var(--cnxw-gap)}
+.cnxw-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cnxw-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cnxw-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* A BOUND SECTION BRINGS ITS OWN GRID. A fragment writes its cards inside
+   .cnxw-grid-3; binding it to a collection replaces that repeat with the
+   collection's own render, which is itself a grid inside a .cnxw wrapper -
+   so five room cards published stacked in one 335px column of a
+   three-column grid. When a grid holds nothing but one wrapper that is
+   itself a grid, the outer one steps out of the way. */
+.cnxw-grid:has(> .cnxw:only-child > .cnxw-grid){display:block}
+.cnxw-split{display:grid;gap:26px;align-items:start;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.cnxw-split-even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cnxw-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.cnxw-bar>.cnxw-field{flex:1 1 150px;margin:0}
+.cnxw-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.cnxw-rule{border:0;border-top:1.5px solid var(--cnx-line);margin:18px 0}
+/* a side panel follows the page down on a wide screen and sits still on a phone */
+.cnxw-sticky{position:sticky;top:calc(var(--cnx-sticky-h,80px) + 16px)}
+
+/* key/value lines - a summary, a spec table, an order total */
+.cnxw-kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--cnx-line);font-size:.93rem}
+.cnxw-kv>:first-child{color:var(--cnx-neutral)}
+.cnxw-kv>:last-child{color:var(--cnx-ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cnxw-kv-total{border-top-width:1.5px;border-top-color:var(--cnx-ink);font-size:1.02rem}
+
+/* a list of records: rows with a rule between, not boxes */
+.cnxw-list{list-style:none;margin:0;padding:0}
+.cnxw-list>li{padding:16px 0;border-top:1px solid var(--cnx-line)}
+.cnxw-list>li:first-child{border-top:1.5px solid var(--cnx-line)}
+
+/* ------------------------------------------------------------ step rail */
+.cnxw-steps{display:flex;gap:6px;list-style:none;margin:0 0 18px;padding:0;font-size:.78rem;font-weight:700;color:var(--cnx-neutral)}
+.cnxw-steps li{flex:1;border-top:3px solid var(--cnx-line);padding-top:7px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnxw-steps li.is-done{border-top-color:var(--cnx-accent)}
+.cnxw-steps li.is-now{border-top-color:var(--cnx-primary);color:var(--cnx-ink)}
+
+/* -------------------------------------------------------------- states */
+/* EMPTY. Never a blank: what is not here, and the way to put it here. */
+.cnxw-empty{border:1.5px dashed var(--cnx-line);border-radius:var(--cnxw-r);padding:28px 22px;
+  text-align:center;color:var(--cnx-neutral)}
+.cnxw-empty b{display:block;color:var(--cnx-ink);font-size:1.05rem;margin-bottom:4px}
+/* LOADING. The widget's own shape in grey - never a spinner in space. */
+.cnxw-skel{background:linear-gradient(90deg,var(--cnx-tint) 25%,color-mix(in srgb,var(--cnx-neutral) 14%,var(--cnx-tint)) 37%,var(--cnx-tint) 63%);
+  background-size:400% 100%;animation:cnxw-shim 1.4s ease infinite;border-radius:var(--cnxw-ri);color:transparent!important}
+.cnxw-skel *{visibility:hidden}
+@keyframes cnxw-shim{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.cnxw-skel{animation:none}}
+/* WORKING. A button that has sent something keeps its words, and its size: its ink goes clear and a ring
+   turns over the middle of it, in the colour the words had (the admin's loading system, 06-loading.css,
+   in the one place a visitor's page meets it). The ring is cut by a mask, so it is the button's own
+   colour whatever the site's palette is; and nothing about the button's size changes, so the row of
+   buttons around it does not move. A button that swaps its words for "Sending…" grows or shrinks. */
+@keyframes cnxw-spin{to{transform:rotate(360deg)}}
+.cnxw-busy{position:relative;-webkit-text-fill-color:transparent;pointer-events:none}
+.cnxw-busy>*{opacity:0}
+.cnxw-busy::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;
+  background:radial-gradient(circle at 50% 1.2px,currentColor .9px,transparent 1.6px),conic-gradient(from 0deg,transparent calc(360deg - var(--cnxw-arc)),currentColor 0),color-mix(in srgb,currentColor 16%,transparent);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.4px),CanvasText calc(100% - 1.8px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2.4px),CanvasText calc(100% - 1.8px));
+  animation:cnxw-spin .8s linear infinite,cnxw-arc 1.4s ease-in-out infinite}
+@property --cnxw-arc{syntax:"<angle>";inherits:false;initial-value:230deg}
+@keyframes cnxw-arc{0%,100%{--cnxw-arc:50deg}50%{--cnxw-arc:270deg}}
+@media (prefers-reduced-motion:reduce){.cnxw-busy::before{animation-duration:2.4s}}
+/* MESSAGES. What went wrong and what to do; what happened and what is next. */
+.cnxw-note{border-radius:var(--cnxw-ri);padding:12px 15px;font-size:.93rem;margin:0 0 14px;
+  border:1.5px solid var(--cnx-line);background:var(--cnx-tint);color:var(--cnx-ink)}
+.cnxw-note-bad{border-color:var(--cnxw-bad);background:var(--cnxw-bad-bg);color:var(--cnxw-bad)}
+.cnxw-note-ok{border-color:var(--cnxw-ok);background:var(--cnxw-ok-bg);color:var(--cnxw-ok)}
+.cnxw-note-warn{border-color:var(--cnxw-warn);background:var(--cnxw-warn-bg);color:var(--cnxw-warn)}
+/* a finished thing: the confirmation card a journey ends on. IT LETTERS ITS
+   OWN WORDS. It paints --cnx-bg, so it says --cnx-body, the type made for that
+   ground: inheriting the words from wherever the form stands put a light
+   band's white type on the card's white - a site's own dark band, not one of
+   ours, and the success message could not be read (Yoga Mountain, #22/#24).
+   A dark or photographed band of ours still letters it in the band's type
+   (sections.css, .cnx-bg-dark .cnxw-done), which outranks this. */
+.cnxw-done{border:2px solid var(--cnx-primary);border-radius:var(--cnxw-r);padding:22px 24px;background:var(--cnx-bg);color:var(--cnx-body)}
+/* ON THE CANVAS. The editor sees the widget, never its live controls. */
+.cnxw-inert{pointer-events:none;user-select:none}
+
+/* --------------------------------------------------- container queries */
+@container cnxw (max-width: 900px){
+  .cnxw-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cnxw-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cnxw-split{grid-template-columns:minmax(0,1fr)}
+  .cnxw-sticky{position:static}
+}
+@container cnxw (max-width: 520px){
+  .cnxw-grid-2,.cnxw-grid-3,.cnxw-grid-4,.cnxw-split-even{grid-template-columns:minmax(0,1fr)}
+  .cnxw-bar{flex-direction:column;align-items:stretch}
+  .cnxw-bar>.cnxw-field{flex:1 1 auto}
+  .cnxw-bar .cnxw-btn,.cnxw-actions .cnxw-btn{width:100%}
+  .cnxw-actions{flex-direction:column;align-items:stretch}
+  .cnxw-steps{gap:4px}
+  .cnxw-steps li{font-size:0;padding-top:5px;border-top-width:4px}
+  .cnxw-card-body{padding:14px 15px}
+  .cnxw-hd-l{font-size:1.45rem}
+  .cnxw-wrap{padding:0 16px}
+}
+
+/* Visually hidden, still read aloud. A required marker or a field label a
+   design does not show still has to reach a screen reader - and a fetched
+   fragment carries it onto pages that link nothing but this sheet. */
+.cnxw-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ------------------------------------------------- the site's own button */
+/* A kit styles .cnx-btn; a site imported from HTML may style .btn. Widgets
+   ask for .cnxw-btn and get whichever the site has actually dressed, so a
+   booking button matches the buttons already on the page. */
+.cnxw .cnx-btn,.cnxw .cnx-btn-quiet{font-family:inherit}
+
+/* ------------------------------------------------------------ galleries */
+/* THE ASPECT BOX. A tile is a frame the picture covers, never a picture
+   deciding the row's height: --cnxw-ar on the figure, set by a class per
+   ratio (cnxw-ar-32, -43, -11, -34, -23, -169), never by an inline style.
+   The frame is the link, so the whole tile is the 44px+ target the lightbox
+   opens from. An empty tile (a palette insert nobody has filled) is nothing
+   on the site and a dashed pick target while Canvas is editing. */
+.cnxw-gal{display:grid;gap:var(--cnxw-gap)}
+.cnxw-gal-tile{margin:0;min-width:0;position:relative;--cnxw-ar:4/3}
+.cnxw-ar-32{--cnxw-ar:3/2}.cnxw-ar-43{--cnxw-ar:4/3}.cnxw-ar-11{--cnxw-ar:1/1}
+.cnxw-ar-34{--cnxw-ar:3/4}.cnxw-ar-23{--cnxw-ar:2/3}.cnxw-ar-169{--cnxw-ar:16/9}
+.cnxw-gal-tile>a{display:block;aspect-ratio:var(--cnxw-ar);overflow:hidden;border-radius:var(--cnxw-r);
+  background:var(--cnx-tint);color:inherit;text-decoration:none}
+.cnxw-gal-tile>a:focus-visible{outline:2px solid var(--cnx-primary);outline-offset:2px}
+.cnxw-gal-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.cnxw-gal-tile img[src=""],.cnxw-gal-tile img:not([src]){display:none}
+.cnxw-gal-tile figcaption{font-size:.84rem;color:var(--cnx-neutral);margin-top:6px}
+.cnxw-gal-tile figcaption:empty{display:none}
+.cnxw-gal-videos{display:grid;gap:var(--cnxw-gap);grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.cnxw-gal+.cnxw-gal-videos,.cnxw-actions+.cnxw-gal-videos{margin-top:var(--cnxw-gap)}
+.cnxw-gal-tile:has(>a>img[src=""]){display:none}
+html.cnxe-on .cnxw-gal-tile:has(>a>img[src=""]){display:block}
+html.cnxe-on .cnxw-gal-tile>a>img[src=""]{display:block;opacity:0;cursor:pointer}
+html.cnxe-on .cnxw-gal-tile:has(>a>img[src=""])>a{border:2px dashed var(--cnx-line)}
+/* a source-fed gallery (a record, a folder) stands in for the written one
+   beside it: the words stay in the draft, the site shows the source */
+.cnxw-gal-wrap~.cnx-gal-written{display:none}
+
+/* curated + record hero: one large, four small; the sixth onward are in the
+   set (the lightbox walks them) and off the page (the "+N" tile opens them) */
+.cnxw-gal-curated,.cnxw-gal-hero{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cnxw-gal-curated>.cnxw-gal-tile,.cnxw-gal-hero>.cnxw-gal-tile{--cnxw-ar:4/3}
+.cnxw-gal-curated>.cnxw-gal-tile:first-child,.cnxw-gal-hero>.cnxw-gal-tile:first-child{grid-column:1/span 2;grid-row:1/span 2}
+.cnxw-gal-curated>.cnxw-gal-tile:first-child>a,.cnxw-gal-hero>.cnxw-gal-tile:first-child>a{aspect-ratio:auto;height:100%}
+.cnxw-gal-curated>.cnxw-gal-tile:nth-child(n+6),.cnxw-gal-hero>.cnxw-gal-tile:nth-child(n+6){display:none}
+.cnxw-gal-more{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;
+  border:0;border-radius:var(--cnxw-r);cursor:pointer;padding:0;
+  background:color-mix(in srgb,var(--cnx-ink) 55%,transparent);color:var(--cnx-bg);
+  font-family:var(--cnx-heading-font);font-size:1.5rem;font-weight:600;line-height:1}
+.cnxw-gal-more:hover{background:color-mix(in srgb,var(--cnx-ink) 68%,transparent)}
+.cnxw-gal-more:focus-visible{outline:2px solid var(--cnx-bg);outline-offset:-4px}
+.cnxw-gal-all{margin-top:14px}
+
+/* full: three across, grouped by set with a heading per group */
+.cnxw-gal-group{margin:0 0 30px}
+.cnxw-gal-group:last-child{margin-bottom:0}
+.cnxw-gal-group>.cnxw-hd{margin:0 0 12px}
+.cnxw-gal-full{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cnxw-gal-full>.cnxw-gal-tile{--cnxw-ar:4/3}
+
+/* strip: one row that scrolls and snaps, tiles at their own proportions */
+.cnxw-gal-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.cnxw-gal-strip>.cnxw-gal-tile{flex:0 0 auto;scroll-snap-align:start;max-width:80%}
+.cnxw-gal-strip>.cnxw-gal-tile>a{height:clamp(200px,28vw,320px);width:auto;aspect-ratio:var(--cnxw-ar)}
+
+@container cnxw (max-width: 900px){
+  .cnxw-gal-full{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cnxw-gal-curated,.cnxw-gal-hero{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cnxw-gal-curated>.cnxw-gal-tile:first-child,.cnxw-gal-hero>.cnxw-gal-tile:first-child{grid-column:1/span 2;grid-row:auto;--cnxw-ar:16/9}
+  .cnxw-gal-curated>.cnxw-gal-tile:first-child>a,.cnxw-gal-hero>.cnxw-gal-tile:first-child>a{aspect-ratio:var(--cnxw-ar);height:auto}
+}
+@container cnxw (max-width: 520px){
+  /* "1.5 columns": a snap scroller showing one tile and half the next */
+  .cnxw-gal-full{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+  .cnxw-gal-full>.cnxw-gal-tile{flex:0 0 66%;scroll-snap-align:start}
+  .cnxw-gal-curated>.cnxw-gal-tile,.cnxw-gal-hero>.cnxw-gal-tile{--cnxw-ar:1/1}
+  .cnxw-gal-curated>.cnxw-gal-tile:first-child,.cnxw-gal-hero>.cnxw-gal-tile:first-child{--cnxw-ar:4/3}
+  .cnxw-gal-strip>.cnxw-gal-tile>a{height:clamp(180px,52vw,240px)}
+  .cnxw-gal-more{font-size:1.25rem}
+}
+
+/* ------------------------------------------------------------ the lightbox
+   One <dialog class="cnxw cnxw-lb"> per page (apps/lightbox.js). It is a
+   cnxw container of its own, so the same two widths govern it. The ground is
+   the site's ink; every control is 44px; the picture is never cropped. Zoom
+   is a class - the pan box scrolls the picture at its natural size. Motion
+   only when the visitor has not asked for less. */
+.cnxw-lb{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;
+  background:color-mix(in srgb,var(--cnx-ink) 94%,transparent);color:var(--cnx-bg);
+  display:none;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
+.cnxw-lb[open]{display:flex}
+.cnxw-lb::backdrop{background:transparent}
+.cnxw-lb [hidden]{display:none!important}
+.cnxw-lb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;flex:none}
+.cnxw-lb-n{margin:0;font-size:.9rem;font-variant-numeric:tabular-nums;opacity:.85}
+.cnxw-lb-btn{min-width:44px;min-height:44px;border:0;border-radius:var(--cnxw-r);padding:0;
+  background:color-mix(in srgb,var(--cnx-bg) 12%,transparent);color:var(--cnx-bg);
+  font:inherit;font-size:1.6rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.cnxw-lb-btn:hover{background:color-mix(in srgb,var(--cnx-bg) 24%,transparent)}
+.cnxw-lb-btn:focus-visible{outline:2px solid var(--cnx-bg);outline-offset:2px}
+.cnxw-lb-btn[disabled]{opacity:.35;cursor:default}
+.cnxw-lb-stage{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:8px;padding:0 8px 8px}
+.cnxw-lb-fig{margin:0;min-width:0;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.cnxw-lb-pan{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.cnxw-lb-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;
+  border-radius:calc(var(--cnxw-r) * .5);-webkit-user-drag:none}
+.cnxw-lb-fig.is-loading .cnxw-lb-img{opacity:0}
+.cnxw-lb.is-zoomed .cnxw-lb-pan{overflow:auto;display:block;cursor:grab}
+.cnxw-lb.is-zoomed .cnxw-lb-img{max-width:none;max-height:none;border-radius:0}
+.cnxw-lb-cap{margin:0;flex:none;padding:0 12px;font-size:.9rem;text-align:center;max-width:70ch;opacity:.9}
+body.cnxw-lb-open{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.cnxw-lb-img{transition:opacity .18s ease}}
+@container cnxw (max-width: 520px){
+  .cnxw-lb-stage{grid-template-columns:minmax(0,1fr);padding:0 0 8px}
+  .cnxw-lb-prev,.cnxw-lb-next{position:absolute;bottom:14px;z-index:1}
+  .cnxw-lb-prev{left:12px}.cnxw-lb-next{right:12px}
+  .cnxw-lb-cap{padding:0 64px 44px}
+  .cnxw-lb-img{border-radius:0}
+}
+
+/* ---- event tickets: one card per place, the QR the door scans ----------
+   Drawn by the confirmation widget above the receipt (eventreg-embed.js).
+   The QR is inline SVG at most of the card's width so it reads at arm's
+   length; the card carries the ticket's type and number, the reference and
+   the date, and a Share button that hands over that one ticket. */
+.cnxw-tickets{display:grid;gap:14px;margin:0 0 18px}
+.cnxw-ticket{border:1px solid var(--cnx-line);border-radius:14px;padding:16px;background:var(--cnx-surface);text-align:center}
+.cnxw-ticket .cnxw-eyebrow{margin-bottom:.6em}
+.cnxw-tqr{display:block;width:min(60vw,240px);margin:0 auto 10px}
+.cnxw-tqr svg{width:100%;height:auto;display:block}
+.cnxw-tname{font-family:var(--cnx-heading-font);font-size:1.15rem;font-weight:600;color:var(--cnx-ink);margin:0}
+.cnxw-tmeta{font-size:.9rem;color:var(--cnx-neutral);margin:4px 0 0}
+.cnxw-tref{font-family:ui-monospace,Menlo,monospace;font-size:1.05rem;letter-spacing:.06em;color:var(--cnx-ink);margin:8px 0 0}
+.cnxw-thint{font-size:.8rem;color:var(--cnx-neutral);margin:10px 0 0}
+.cnxw-ticket .cnxw-actions{justify-content:center;margin-top:10px}
+@media(min-width:760px){.cnxw-tickets{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+
+/* Choose membership (widgets.people.css holds no @media): still for those who ask, and every type on paper */
+@media (prefers-reduced-motion:reduce){.cnxw-choose-panel{animation:none}.cnxw-choose-tab{transition:none}}
+@media print{.cnxw-choose-tabs{display:none}.cnxw-choose-panel[hidden]{display:block}}

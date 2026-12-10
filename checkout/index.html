@@ -16,7 +16,9 @@
   <link rel="icon" href="../img/brand/qoa-favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../img/brand/qoa-touch-icon.png">
   <link rel="preload" href="../fonts/jost-100-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/site.css?v=6b1aa63e">
+  <link rel="stylesheet" href="../css/widgets.css?v=6b1aa743">
+  <link rel="stylesheet" href="../css/widgets.events.css?v=6b1aa743">
+  <link rel="stylesheet" href="../css/site.css?v=6b1aa743">
 </head>
 <body class="page-checkout cmstemplate_site">
   <a class="skip" href="#main">Skip to content</a>
@@ -52,10 +54,10 @@
               <div class="form">
                 <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
                 <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-                <div class="field full"><label for="phone">Phone (for the courier)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+                <div class="field full"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
               </div>
             </div>
-            <div class="co-block">
+            <div class="co-block" data-needs-delivery>
               <h2><span>02</span>Delivery address</h2>
               <div class="form">
                 <div class="field full"><label for="address1">Address</label><input id="address1" name="address1" type="text" autocomplete="address-line1" required></div>
@@ -138,7 +140,7 @@
       </div>
     </div>
   </footer>
-  <script src="../js/basket.js?v=6b1aa63e" defer></script>
-  <script src="../js/site.js?v=6b1aa63e" defer></script>
+  <script src="../js/basket.js?v=6b1aa743" defer></script>
+  <script src="../js/site.js?v=6b1aa743" defer></script>
 </body>
 </html>

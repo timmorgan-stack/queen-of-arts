@@ -1,0 +1,219 @@
+/* codanomiq EVENTS WIDGETS.
+   ------------------------------------------------------------------
+   What the Events tool renders on a published page: the what's-on
+   list, one event's panel, the registration form and its confirmation.
+
+   Everything a card, a button, a field, a pill, a badge or a grid
+   needs is already in widgets.css - this file adds only the shapes
+   that are the EVENTS' own and nothing else has:
+
+     .cnxw-ev-d      the date block (big day number, month beneath)
+     .cnxw-ev-row    the date block beside the words
+     .cnxw-ev-box    the bordered date box at the head of a panel
+     .cnxw-ev-map    the map frame
+     .cnxw-ev-rows   the compact "calendar list" layout
+     .cnxw-evtype*   the events of one type (events-type): its name and
+                     words, then the cards
+     .cnxw-evt       a tile: the event's picture over its words
+     .cnxw-diary-*   the diary with a calendar (events-diary): the
+                     month blocks, the date leaf, the row, the month
+                     pager and the calendar column
+
+   No colour, face or corner is declared here: every one reads a
+   --cnx-* token, so what's on is warm on a guesthouse and severe on a
+   trades site without a line of this file changing. */
+
+/* ---------------------------------------------------- the tool's sections
+   A widget reads --cnx-ink and --cnx-body, which are legible against
+   --cnx-bg by definition and against nothing else. So the sections these
+   widgets live in take that ground rather than whatever the page happens
+   to be. Declared here, which the library sheet loads BEFORE sections.css,
+   so .cnx-look-tinted still wins when a client asks for the tint. */
+.cnx-eventtype,.cnx-event,.cnx-eventreg,.cnx-eventdone,.cnx-eventnext{background:var(--cnx-bg)}
+
+/* ------------------------------------------------------- the date block */
+/* The wireframe's .dnum: a day number in the heading face with the month
+   under it. It is never the ONLY cue - the <time datetime> beside it and
+   the "6:30pm · The Long Room" line beneath both say the same thing in
+   words, so a reader who cannot see the block still has the date. */
+.cnxw-ev-d{
+  font-family:var(--cnx-heading-font);font-size:1.5rem;line-height:1;
+  color:var(--cnx-primary);text-align:center;min-width:44px;display:block}
+.cnxw-ev-d small{
+  display:block;font-family:var(--cnx-body-font);font-size:.68rem;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--cnx-neutral);margin-top:3px}
+
+/* the card's body: date block, then the words */
+.cnxw-ev-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.cnxw-ev-name{display:block;color:var(--cnx-ink);font-weight:700;margin:0 0 2px}
+.cnxw-ev-name a{color:inherit;text-decoration:none}
+.cnxw-ev-name a:hover{text-decoration:underline}
+.cnxw-ev-meta{margin:0}
+.cnxw-ev-meta+.cnxw-ev-meta{margin-top:2px}
+/* the summary is prose, not another fact, so it gets the space a sentence
+   needs rather than the 2px that separates two meta lines */
+.cnxw-ev-sum{margin:6px 0 0}
+
+/* a past or cancelled date keeps its place and says so - it is never hidden */
+.cnxw-ev[data-when="past"] .cnxw-ev-d{color:var(--cnx-neutral)}
+
+/* ------------------------------------------------------------ the panel */
+/* One event at the head of its own page: the date box, then the words. */
+.cnxw-ev-box{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;
+  padding:10px 12px;border:1.5px solid var(--cnx-line);border-radius:var(--cnxw-r);margin:0 0 10px}
+.cnxw-ev-tx{margin:0 0 10px;color:var(--cnx-body)}
+.cnxw-ev-map{margin:0}
+.cnxw-ev-map iframe,.cnxw-ev-map img{width:100%;height:100%;border:0;display:block}
+.cnxw-ev-map-ph{display:grid;place-items:center;color:var(--cnx-neutral);
+  font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;height:100%}
+
+/* ---------------------------------------------------- the list layout */
+/* "Calendar list": the same cards, stacked and ruled instead of boxed. */
+.cnxw-ev-rows{display:grid;gap:0}
+.cnxw-ev-rows .cnxw-ev{border-width:0;border-top:1px solid var(--cnx-line);border-radius:0}
+.cnxw-ev-rows .cnxw-ev:first-child{border-top-width:1.5px}
+.cnxw-ev-rows .cnxw-card-body{padding-left:0;padding-right:0}
+
+/* ------------------------------------------------- the events of one type */
+.cnxw-evtype-h{margin:0 0 10px}
+.cnxw-evtype-tx{margin:0 0 22px;max-width:68ch;color:var(--cnx-body)}
+.cnxw-evtype-tx>:first-child{margin-top:0}
+.cnxw-evtype-tx>:last-child{margin-bottom:0}
+.cnxw-evtype-none{margin:0}
+.cnxw-evtype-c .cnxw-evtype-h,.cnxw-evtype-c .cnxw-evtype-tx,.cnxw-evtype-c .cnxw-evtype-none{text-align:center}
+.cnxw-evtype-c .cnxw-evtype-tx{margin-left:auto;margin-right:auto}
+.cnxw-evtype-go{margin:12px 0 0}
+.cnxw-ev-one{grid-template-columns:minmax(0,1fr)}
+.cnxw-evtype .cnxw-ev-group{grid-column:1/-1;display:grid;grid-template-columns:subgrid;gap:inherit;align-items:start}
+.cnxw-evtype .cnxw-ev-group>:first-child{grid-column:1/-1;margin:0}
+.cnxw-evtype .cnxw-ev-group:not(:has(>.cnxw-ev:not([hidden]))){display:none}
+
+/* a tile: every picture the same shape, so a row of them lines up; the date
+   sits on the picture's corner, or in the middle of the space where there
+   is no picture */
+.cnxw-evt{display:flex;flex-direction:column;overflow:hidden}
+.cnxw-evt[hidden]{display:none}
+.cnxw-evt-pic{position:relative;aspect-ratio:3/2;background:var(--cnx-tint)}
+.cnxw-evt-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cnxw-evt-pic .cnxw-ev-d{position:absolute;left:12px;bottom:12px;padding:8px 10px 7px;min-width:52px;
+  background:var(--cnx-bg);border-radius:var(--cnxw-ri)}
+.cnxw-evt-pic:not(:has(img)) .cnxw-ev-d{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;font-size:2.2rem}
+.cnxw-evt .cnxw-card-body{flex:1;display:flex;flex-direction:column}
+.cnxw-evt .cnxw-evtype-go{margin-top:auto;padding-top:12px}
+
+/* ------------------------------------------------------- the filter bar */
+.cnxw-ev-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.cnxw-ev-filters .cnxw-pills{margin:0}
+.cnxw-ev-filters .cnxw-mut{margin-right:2px}
+
+/* --------------------------------------------------------- the booking */
+/* The ticket rows are cnxw-kv lines; the stepper is the cnxw-qty primitive.
+   Only the pairing of the two needs saying here: the name takes the room
+   that is going spare and the price and stepper take exactly what they
+   need, or "The whole course" breaks over two lines beside a stepper. */
+.cnxw-ev-tk{align-items:center;flex-wrap:wrap}
+.cnxw-ev-tk>:first-child{flex:1 1 9em;min-width:0}
+.cnxw-ev-tk>:last-child{flex:0 0 auto;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.cnxw-ev-blurb{display:block;font-weight:400;color:var(--cnx-neutral);font-size:.85rem;text-align:left}
+
+/* the .ics link sits under the confirmation's own lines */
+.cnxw-ev-ics{margin-top:14px}
+
+
+/* ------------------------------------------- the diary with a calendar */
+/* cdnmxUF_Events(mode=diary). With no script it is every month in order,
+   one row per date - so nothing below hides anything until the script has
+   marked the widget live (.is-live) and drawn the pager and the calendar. */
+.cnxw-diary.is-live .cnxw-diary-in{display:grid;gap:28px;align-items:start}
+.cnxw-diary.is-live .cnxw-diary-cal-right{grid-template-columns:minmax(0,1fr) 16.5rem}
+.cnxw-diary.is-live .cnxw-diary-cal-left{grid-template-columns:16.5rem minmax(0,1fr)}
+.cnxw-diary-cal-left .cnxw-diary-side{order:-1}
+.cnxw-diary-main{min-width:0}
+
+/* the month's heading: a rule under the name, the rows beneath it */
+.cnxw-diary-mh{margin:20px 0 0;padding:0 0 6px;border-bottom:1.5px solid var(--cnx-ink);
+  font-family:var(--cnx-body-font);font-size:.78rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--cnx-ink)}
+.cnxw-diary.is-live .cnxw-diary-mh{margin-top:0}
+
+/* one date: the leaf, the words, Details. min-width:0 on every cell, or one
+   long unbroken name pushes Details out past its column */
+.cnxw-diary-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;
+  padding:14px 12px;border-bottom:1px solid var(--cnx-line);border-radius:var(--cnxw-ri)}
+.cnxw-diary-row>*{min-width:0}
+.cnxw-diary-row:hover{background:color-mix(in srgb,var(--cnx-tint) 55%,var(--cnx-bg))}
+.cnxw-diary-row.is-lit{background:var(--cnx-tint)}
+.cnxw-diary-row .cnxw-ev-name{font-size:1.02rem}
+.cnxw-diary-go{align-self:center;white-space:nowrap}
+
+/* the date as a tear-off leaf: weekday, the day, the month; the time under it */
+.cnxw-diary-when{display:flex;flex-direction:column;align-items:center;gap:6px;width:3.3rem}
+.cnxw-diary-leaf{display:flex;flex-direction:column;align-items:center;width:100%;
+  padding:5px 0 6px;border:1.5px solid var(--cnx-line);border-top:3px solid var(--cnx-primary);
+  border-radius:calc(var(--cnxw-ri) * .6);background:var(--cnx-bg);line-height:1}
+.cnxw-diary-leaf b{font-family:var(--cnx-heading-font);font-size:1.3rem;color:var(--cnx-ink);margin:3px 0}
+.cnxw-diary-leaf small{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cnx-neutral)}
+.cnxw-diary-t{font-size:.78rem;font-weight:700;color:var(--cnx-body);text-align:center}
+.cnxw-diary-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}
+.cnxw-diary-meta .cnxw-mut{font-size:.85rem}
+
+/* the bar above the list: the kind pills, then the months and the count */
+.cnxw-diary-pills{margin:0 0 10px}
+.cnxw-diary-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 14px}
+.cnxw-diary-pages{display:flex;flex-wrap:wrap;gap:6px}
+.cnxw-diary-pages .cnxw-pill{min-height:40px;padding:6px 12px}
+.cnxw-diary .cnxw-pill[aria-current="true"]{background:var(--cnx-primary);border-color:var(--cnx-primary);color:var(--cnx-bg)}
+.cnxw-diary .cnxw-pill:disabled{opacity:.45;cursor:not-allowed}
+.cnxw-diary-count{margin:0}
+.cnxw-diary-foot{margin:16px 0 0}
+.cnxw-diary-none{margin:14px 0 0}
+
+/* the calendar column */
+.cnxw-diary-side{position:sticky;top:16px;padding:14px;border:1.5px solid var(--cnx-line);
+  border-radius:var(--cnxw-r);background:var(--cnx-bg)}
+.cnxw-diary-calhd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px}
+.cnxw-diary-calm{font-weight:700;color:var(--cnx-ink)}
+.cnxw-diary-calnav{display:flex;gap:4px}
+.cnxw-diary-calnav .cnxw-btn{min-width:40px;padding:4px 8px}
+.cnxw-diary-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cnxw-diary-dow{padding:4px 0;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cnx-neutral)}
+.cnxw-diary-d{position:relative;min-height:36px;padding:0 0 6px;border:0;border-radius:var(--cnxw-ri);
+  background:transparent;color:var(--cnx-neutral);font:inherit;font-size:.85rem;cursor:default}
+.cnxw-diary-d.is-on{color:var(--cnx-ink);font-weight:700;cursor:pointer}
+.cnxw-diary-d.is-on::after,.cnxw-diary-dot{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--cnx-primary)}
+.cnxw-diary-d.is-on::after{position:absolute;left:50%;bottom:5px;transform:translateX(-50%)}
+.cnxw-diary-d.is-on:hover{background:var(--cnx-tint)}
+.cnxw-diary-d[aria-pressed="true"]{background:var(--cnx-primary);color:var(--cnx-bg)}
+.cnxw-diary-d[aria-pressed="true"]::after{background:var(--cnx-bg)}
+.cnxw-diary-d:focus-visible,.cnxw-diary-row:focus-visible{outline:2px solid var(--cnx-primary);outline-offset:1px}
+.cnxw-diary-key{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:.8rem}
+.cnxw-diary-dot{flex:none}
+
+/* ------------------------------------------- redrawn live, and the pill
+   .cnxw-live wraps a widget apps/events-live.js draws again on load; it must
+   not change the layout the widget sat in (a header's flex row, a grid cell).
+   .cnxw-evpill is the next-event pill for a header: one line that never grows
+   the bar, never wraps, and ends in an ellipsis rather than squashing what
+   is beside it. */
+.cnxw-live{display:contents}
+.cnxw-evpill{display:inline-flex;align-items:center;gap:.5em;min-width:0;max-width:26ch;flex:0 1 auto;
+  padding:.35em .85em;border:1px solid var(--cnx-rule,currentColor);border-radius:999px;
+  font-family:var(--cnx-body-font);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
+  line-height:1.2;text-decoration:none;color:inherit;white-space:nowrap}
+.cnxw-evpill-dot{flex:none;width:.5em;height:.5em;border-radius:50%;background:var(--cnx-primary)}
+.cnxw-evpill-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* -------------------------------------------------- container queries */
+@container cnxw (max-width: 520px){
+  .cnxw-ev-d{font-size:1.3rem;min-width:38px}
+  .cnxw-ev-row{gap:10px}
+  .cnxw-ev-filters{align-items:stretch;flex-direction:column}
+  .cnxw-diary-row{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 6px}
+  .cnxw-diary-go{grid-column:2;justify-self:start}
+}
+/* a column too narrow for the calendar beside the rows: it goes above them */
+@container cnxw (max-width: 760px){
+  .cnxw-diary.is-live .cnxw-diary-cal-right,.cnxw-diary.is-live .cnxw-diary-cal-left{grid-template-columns:minmax(0,1fr)}
+  .cnxw-diary-side{position:static;order:-1;max-width:22rem}
+}
