@@ -532,3 +532,17 @@ fieldset.field{border:0;margin:0;padding:0}
   .nav a[aria-current]{border-bottom-color:rgba(251,247,239,.14)}
 }
 @media (max-width:560px){.logo-word{display:none}}
+
+/* the basket bar: a slim reminder along the foot of the window while the basket has something in it */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(34,10,32,.96);color:var(--cream);box-shadow:0 -1px 0 rgba(200,160,75,.55),0 -14px 30px -18px rgba(0,0,0,.5);transform:translateY(100%);transition:transform .3s ease}
+.bbar.is-on{transform:none}
+.bbar-in{max-width:var(--wrap);margin:0 auto;padding:10px var(--gutter);display:flex;align-items:center;gap:14px 22px}
+.bbar-text{margin:0 auto 0 0;font-size:.98rem;min-width:0}
+.bbar-text b{font-weight:600}
+.bbar-text span{color:var(--gold-light)}
+.bbar a.bbar-view{font:500 .76rem/1 var(--display);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--cream);border-bottom:1px solid rgba(251,247,239,.5);padding-bottom:.3em;white-space:nowrap}
+.bbar a.bbar-view:hover{color:var(--gold-light);border-bottom-color:var(--gold-light)}
+.bbar .btn{padding:.85em 1.5em;white-space:nowrap}
+body.has-bbar{padding-bottom:64px}
+@media (max-width:560px){.bbar a.bbar-view{display:none}.bbar-text{font-size:.92rem}}
+@media (prefers-reduced-motion:reduce){.bbar{transition:none}}

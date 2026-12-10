@@ -74,6 +74,25 @@
     var l = read(), n = count(l);
     all("[data-basket-count]").forEach(function (c) { c.textContent = String(n); c.hidden = !n; });
 
+    /* the bar along the foot of the window: everywhere but the basket and checkout pages themselves */
+    var quiet = /\/(basket|checkout|order)\/$/.test(location.pathname), bar = $(".bbar");
+    if (!quiet) {
+      if (!bar && n) {
+        bar = el("div", "bbar"); bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Your basket");
+        var inn = el("div", "bbar-in"), text = el("p", "bbar-text"), view = el("a", "bbar-view", "View basket"), go = el("a", "btn btn-gold", "Checkout");
+        view.href = url("basket/"); go.href = url("checkout/");
+        inn.appendChild(text); inn.appendChild(view); inn.appendChild(go); bar.appendChild(inn); document.body.appendChild(bar);
+        bar.offsetHeight;                       /* so the first showing slides in */
+      }
+      if (bar) {
+        var words = $(".bbar-text", bar); words.textContent = "";
+        words.appendChild(el("b", "", n + (n === 1 ? " item" : " items") + " in your basket"));
+        words.appendChild(document.createTextNode("  ")); words.appendChild(el("span", "", money(subtotal(l))));
+        bar.classList.toggle("is-on", n > 0); bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
+        document.body.classList.toggle("has-bbar", n > 0);
+      }
+    }
+
     var list = $("[data-basket-lines]");
     if (list) {
       list.textContent = ""; l.forEach(function (i) { list.appendChild(line(i, true)); });
