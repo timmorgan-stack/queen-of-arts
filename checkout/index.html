@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkout | Queen of Arts</title>
+  <meta name="description" content="Queen of Arts checkout.">
+  <link rel="canonical" href="https://www.qoagallery.com/checkout/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Queen of Arts">
+  <meta property="og:title" content="Checkout | Queen of Arts">
+  <meta property="og:description" content="Queen of Arts checkout.">
+  <meta property="og:url" content="https://www.qoagallery.com/checkout/">
+  <meta name="theme-color" content="#32102f">
+  <link rel="icon" href="../img/brand/qoa-favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../img/brand/qoa-touch-icon.png">
+  <link rel="preload" href="../fonts/jost-100-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page-checkout cmstemplate_site">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hdr cmsobject_site-header">
+    <a class="logo" href="../" aria-label="Queen of Arts, home">
+      <img src="../img/brand/qoa-roundel.png" alt="" width="512" height="512">
+      <span class="logo-word">Queen of Arts<small>Exhibitions / Brokerage / Agency</small></span>
+    </a>
+    <a class="basket-link" href="../basket/">Basket <span data-basket-count hidden>0</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>Menu</button>
+    <nav class="nav cmsnavigation_main-nav" id="main-nav" aria-label="Main">
+      <a href="../artworks/">Artworks</a>
+      <a href="../artists/">Artists</a>
+      <a href="../exhibitions/">Exhibitions</a>
+      <a href="../corporate/">Corporate</a>
+      <a href="../about/">About</a>
+      <a href="../contact/">Contact</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="bk">
+      <div class="wrap">
+        <ol class="bk-steps"><li class="is-done">Basket</li><li class="is-on">Details and payment</li><li class="">Confirmation</li></ol>
+        <h1>Checkout</h1>
+        <div class="bk-empty" data-checkout-empty>
+          <p class="lede">There is nothing in your basket to check out yet.</p>
+          <div class="actions"><a class="btn" href="../artworks/">Browse the artworks</a></div>
+        </div>
+        <div class="bk-grid" data-checkout-full hidden>
+          <form data-checkout-form action="#" method="post">
+            <div class="co-block">
+              <h2><span>01</span>Your details</h2>
+              <div class="form">
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
+                <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+                <div class="field full"><label for="phone">Phone (for the courier)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+              </div>
+            </div>
+            <div class="co-block">
+              <h2><span>02</span>Delivery address</h2>
+              <div class="form">
+                <div class="field full"><label for="address1">Address</label><input id="address1" name="address1" type="text" autocomplete="address-line1" required></div>
+                <div class="field full"><label for="address2">Address line 2 (optional)</label><input id="address2" name="address2" type="text" autocomplete="address-line2"></div>
+                <div class="field"><label for="town">Town or city</label><input id="town" name="town" type="text" autocomplete="address-level2" required></div>
+                <div class="field"><label for="postcode">Postcode</label><input id="postcode" name="postcode" type="text" autocomplete="postal-code" required></div>
+                <div class="field full"><label for="country">Country</label><select id="country" name="country"><option>United Kingdom</option><option>Ireland</option><option>France</option><option>Germany</option><option>Netherlands</option><option>Spain</option><option>United States</option><option>Other (we will confirm delivery)</option></select></div>
+                <div class="field full"><label for="note">Anything we should know? (optional)</label><textarea id="note" name="note" style="min-height:90px"></textarea></div>
+              </div>
+            </div>
+            <div class="co-block">
+              <h2><span>03</span>Payment</h2>
+              <div class="co-pay">
+                <strong>Card, Apple Pay or Google Pay</strong>
+                <p>Your card details are entered here at launch, in a secure form provided by our payment partner. Queen of Arts never sees or stores them. Nothing is charged in this preview.</p>
+              </div>
+              <div class="co-place">
+                <button class="btn" type="submit">Place order · <span data-pay-total></span></button>
+                <a class="text-link" href="../basket/">Back to basket</a>
+              </div>
+            </div>
+          </form>
+          <aside class="bk-card">
+            <h2>Your order</h2>
+            <ul class="bk-lines" data-checkout-lines></ul>
+            <div data-checkout-sums></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <section class="news cmsobject_newsletter-band" aria-labelledby="news-title">
+    <div class="wrap news-grid">
+      <div>
+        <h2 id="news-title">First look, before the doors open</h2>
+        <p>New artists, new work and free exhibition tickets, sent to our list first. A few emails a season, never more.</p>
+      </div>
+      <form class="news-form cmsmailer_newsletter" action="#" method="post" data-preview="Thank you. You are on the list (preview only: sign-ups go live at launch).">
+        <label for="news-name">First name</label>
+        <input id="news-name" name="firstName" type="text" placeholder="First name" autocomplete="given-name">
+        <label for="news-email">Email address</label>
+        <input id="news-email" name="email" type="email" placeholder="Email address" autocomplete="email" required>
+        <button class="btn btn-gold" type="submit">Join the list</button>
+      </form>
+    </div>
+  </section>
+  <footer class="ftr cmsobject_site-footer">
+    <div class="wrap">
+      <div class="ftr-grid">
+        <div class="ftr-brand">
+          <img src="../img/brand/qoa-roundel.png" alt="Queen of Arts" width="512" height="512" loading="lazy">
+          <p>An independent art brokerage and pop-up gallery. Original work by artists worth knowing, from &pound;250.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="../artworks/">Artworks</a></li>
+            <li><a href="../artists/">Artists</a></li>
+            <li><a href="../exhibitions/">Exhibitions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Queen of Arts</h3>
+          <ul>
+            <li><a href="../about/">About us</a></li>
+            <li><a href="../corporate/">Corporate services</a></li>
+            <li><a href="../contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Follow</h3>
+          <ul>
+            <li><a href="https://www.instagram.com/qoagallery/" rel="noopener">Instagram @qoagallery</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ftr-base">
+        <p>&copy; <span data-year>2026</span> Queen of Arts. All artwork &copy; the artists.</p>
+        <p>Exhibitions / Brokerage / Agency</p>
+      </div>
+    </div>
+  </footer>
+  <script src="../js/basket.js" defer></script>
+  <script src="../js/site.js" defer></script>
+</body>
+</html>
