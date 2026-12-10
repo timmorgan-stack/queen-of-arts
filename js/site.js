@@ -92,6 +92,25 @@
     });
   });
 
+  /* a row of pictures shown one at a time: arrows, dots and a count */
+  $$("[data-gallery-row]").forEach(function (row) {
+    var slides = $$("figure", row); if (slides.length < 2) return;
+    var nav = document.createElement("div"), dots = document.createElement("div"), count = document.createElement("span"), btns = document.createElement("div");
+    nav.className = "ag-nav"; dots.className = "ag-dots"; count.className = "ag-count"; btns.className = "ag-btns";
+    var at = 0, go = function (i) { row.scrollTo({ left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft - row.offsetLeft, behavior: "smooth" }); };
+    var mk = function (label, text, by) { var b = document.createElement("button"); b.type = "button"; b.className = "ag-btn"; b.setAttribute("aria-label", label); b.textContent = text; b.addEventListener("click", function () { go(at + by); }); btns.appendChild(b); return b; };
+    var prev = mk("Previous work", "\u2190", -1), next = mk("Next work", "\u2192", 1);
+    slides.forEach(function (s, i) { var d = document.createElement("button"); d.type = "button"; d.className = "ag-dot"; d.setAttribute("aria-label", "Work " + (i + 1)); d.addEventListener("click", function () { go(i); }); dots.appendChild(d); });
+    var paint = function () {
+      at = Math.round(row.scrollLeft / row.clientWidth);
+      count.textContent = (at + 1) + " / " + slides.length; prev.disabled = at === 0; next.disabled = at === slides.length - 1;
+      $$(".ag-dot", dots).forEach(function (d, i) { d.setAttribute("aria-current", i === at ? "true" : "false"); });
+    };
+    row.addEventListener("scroll", paint);
+    row.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") go(at + 1); if (e.key === "ArrowLeft") go(at - 1); });
+    nav.appendChild(count); nav.appendChild(dots); nav.appendChild(btns); row.parentNode.appendChild(nav); paint();
+  });
+
   /* preview only: the forms are wired up when the site goes into the CMS */
   $$("form[data-preview]").forEach(function (f) {
     f.addEventListener("submit", function (e) {
