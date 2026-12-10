@@ -515,3 +515,20 @@ fieldset.field{border:0;margin:0;padding:0}
 .ag-dot[aria-current="true"]{background:var(--aubergine)}
 .artist-page>div:last-child{position:sticky;top:100px;min-width:0}
 @media (max-width:860px){.artist-page>div:last-child{position:static}}
+
+/* header at in-between widths: the name never wraps, the tagline goes first, and the
+   menu folds behind its button before the links can crowd the logo or the basket */
+.hdr{flex-wrap:nowrap}
+.logo{flex:none}
+.logo-word{white-space:nowrap}
+.basket-link,.menu-btn{flex:none;white-space:nowrap}
+@media (max-width:1320px){.logo-word small{display:none}.nav{gap:clamp(12px,1.7vw,26px)}}
+@media (max-width:1120px){
+  .menu-btn{display:inline-block}
+  .hdr .basket-link{order:0}
+  .nav{position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--aubergine-deep);padding:8px var(--gutter) 22px;display:none;max-height:calc(100vh - 80px);overflow:auto}
+  .nav.is-open{display:flex}
+  .nav a{padding:1.1em 0;border-bottom:1px solid rgba(251,247,239,.14)}
+  .nav a[aria-current]{border-bottom-color:rgba(251,247,239,.14)}
+}
+@media (max-width:560px){.logo-word{display:none}}
